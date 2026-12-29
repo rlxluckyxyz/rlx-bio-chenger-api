@@ -1,0 +1,58 @@
+# [MARK: RENDER FLASK API] — Credit: RED LUCKY XYZ | Packet: Redluckyxyz
+import os
+from lucky import BIO_TEXT, run_single_account_bio
+from flask import Flask, request, jsonify
+
+from lucky import BIO_TEXT, run_single_account_bio
+
+app = Flask(__name__)
+
+
+@app.get("/")
+def home():
+    return jsonify({
+        "ok": True,
+        "service": "RLX BIO CHANGER API",
+        "endpoint": "/change-bio",
+        "methods": ["GET", "POST"],
+        "credit": "RED LUCKY XYZ",
+        "packet_credit": "Redluckyxyz",
+    }), 200
+
+
+@app.get("/health")
+def health():
+    return jsonify({"ok": True, "status": "alive"}), 200
+
+
+@app.route("/change-bio", methods=["GET", "POST"])
+def change_bio():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        uid = str(data.get("uid") or "").strip()
+        password = str(data.get("password") or "")
+        bio = str(data.get("bio") or BIO_TEXT)
+        region = str(data.get("region") or "BD").strip().upper()
+    else:
+        uid = str(request.args.get("uid") or "").strip()
+        password = str(request.args.get("password") or "")
+        bio = str(request.args.get("bio") or BIO_TEXT)
+        region = str(request.args.get("region") or "BD").strip().upper()
+
+    if not uid or not password:
+        return jsonify({
+            "ok": False,
+            "error": "uid and password are required",
+            "usage": "/change-bio?uid=UID&password=PASS&bio=TEXT&region=BD",
+            "credit": "RED LUCKY XYZ",
+            "packet_credit": "Redluckyxyz",
+        }), 400
+
+    res = run_single_account_bio(uid=uid, password=password, bio_text=bio, region=region)
+    code = 200 if res.get("status") == "success" else 400
+    return jsonify(res), code
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="0.0.0.0", port=port)
